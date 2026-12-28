@@ -8,8 +8,6 @@ import static org.wpilib.units.Units.Radians;
 import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.units.Units.Volts;
 
-
-
 import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.units.Units.Volts;
 
@@ -20,15 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 
-import javax.crypto.spec.DHGenParameterSpec;
-
-import org.photonvision.EstimatedRobotPose;
-
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.SignalLogger;
-import com.studica.frc.AHRS;
-import com.studica.frc.AHRS.NavXComType;
 
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.controller.PIDController;
@@ -43,7 +35,7 @@ import org.wpilib.math.kinematics.Kinematics;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.driverstation.Alliance;
@@ -335,8 +327,8 @@ public class Drive extends SubsystemBase {
   }
 
   public void driveRaw(double xVel, double yVel, double rotVel) {
-    speeds = ChassisVelocities.fromFieldRelativeSpeeds(xVel, yVel, rotVel, gyro.getRotation2d());
-    SwerveModuleState[] moduleStates = Drivetrain.kDriveKinematics.toSwerveModuleStates(speeds);
+    speeds = new ChassisVelocities(xVel, yVel, rotVel).toRobotRelative(gyro.getRotation2d());
+    SwerveModuleVelocity[] moduleStates = Drivetrain.kDriveKinematics.toSwerveModuleVelocities(speeds);
     setModuleStates(moduleStates);
   }
 
@@ -357,8 +349,8 @@ public class Drive extends SubsystemBase {
     double yVel = ySpeedRatio.getAsDouble() * Drivetrain.MAX_SPEED * Drivetrain.SPEED_FACTOR;
     double rotVel = rotSpeedRatio.getAsDouble() * Drivetrain.MAX_ROT_SPEED * Drivetrain.SPEED_FACTOR;
 
-    speeds = ChassisVelocities.fromFieldRelativeSpeeds(xVel, yVel, rotVel, gyro.getRotation2d());
-    SwerveModuleState[] moduleStates = Drivetrain.kDriveKinematics.toSwerveModuleStates(speeds);
+    speeds = new ChassisVelocities(xVel, yVel, rotVel).toRobotRelative(gyro.getRotation2d());
+    SwerveModuleVelocity[] moduleStates = Drivetrain.kDriveKinematics.toSwerveModuleVelocities(speeds);
 
     // return this.run(
     // () -> {
@@ -376,7 +368,7 @@ public class Drive extends SubsystemBase {
   //   double rotVel = rotSpeedRatio.getAsDouble() * Drivetrain.MAX_ROT_SPEED * Drivetrain.SPEED_FACTOR;
 
   //   speeds = new ChassisVelocities(xVel, yVel, rotVel);
-  //   SwerveModuleState[] moduleStates = Drivetrain.kDriveKinematics.toSwerveModuleStates(speeds);
+  //   SwerveModuleVelocity[] moduleStates = Drivetrain.kDriveKinematics.toSwerveModuleStates(speeds);
 
     // return this.run(
     // () -> {
@@ -391,9 +383,9 @@ public class Drive extends SubsystemBase {
   /**
    * sets the swerve ModuleStates
    */
-  public void setModuleStates(SwerveModuleState[] desiredStates) {
-    SwerveDriveKinematics.desaturateWheelSpeeds(
-        desiredStates, Drivetrain.MAX_SPEED);
+  public void setModuleStates(SwerveModuleVelocity[] desiredStates) {
+      desiredStates = SwerveDriveKinematics.desaturateWheelVelocities(
+          desiredStates, Drivetrain.MAX_SPEED);
     frontLeft.setDesiredStateNoPID(desiredStates[0]); // frontLeft.setDesiredStateNoPID(desiredStates[1]);
     frontRight.setDesiredStateNoPID(desiredStates[1]); // frontRight.setDesiredStateNoPID(desiredStates[0]);
     rearLeft.setDesiredStateNoPID(desiredStates[2]); // rearLeft.setDesiredStateNoPID(desiredStates[3]);
@@ -402,7 +394,7 @@ public class Drive extends SubsystemBase {
 
   public void setChassisVelocities(ChassisVelocities speedd) {
     // ChassisVelocities x = ChassisVelocities.fromFieldRelativeSpeeds(speedd, getAngle());
-    SwerveModuleState[] moduleStates = Drivetrain.kDriveKinematics.toSwerveModuleStates(speedd);
+    SwerveModuleVelocity[] moduleStates = Drivetrain.kDriveKinematics.toSwerveModuleVelocities(speedd);
     setModuleStates(moduleStates);
   }
 
@@ -428,10 +420,10 @@ public class Drive extends SubsystemBase {
   public Command setXCmd() {
     return this.run(
         () -> {
-          frontLeft.setDesiredState(new SwerveModuleState(0, Rotation2d.fromRadians(Math.PI / 4)));
-          frontRight.setDesiredState(new SwerveModuleState(0, Rotation2d.fromRadians(Math.PI / 4)));
-          rearLeft.setDesiredState(new SwerveModuleState(0, Rotation2d.fromRadians(Math.PI / 4)));
-          rearRight.setDesiredState(new SwerveModuleState(0, Rotation2d.fromRadians(Math.PI / 4)));
+          frontLeft.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromRadians(Math.PI / 4)));
+          frontRight.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromRadians(Math.PI / 4)));
+          rearLeft.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromRadians(Math.PI / 4)));
+          rearRight.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromRadians(Math.PI / 4)));
         });
   }
 
@@ -441,21 +433,21 @@ public class Drive extends SubsystemBase {
   public Command setStraightCmd() {
     return this.run(
         () -> {
-          frontLeft.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(0)));
-          frontRight.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(0)));
-          rearLeft.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(0)));
+          frontLeft.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(0)));
+          frontRight.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(0)));
+          rearLeft.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(0)));
           // only rear right is acting up, consider changing it to 180 degrees
-          rearRight.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(0)));
+          rearRight.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(0)));
         });
   }
 
   public Command driveStraightCmd() {
     return this.run(
         () -> {
-          frontLeft.setDesiredState(new SwerveModuleState(.2, Rotation2d.fromRadians(0)));
-          frontRight.setDesiredState(new SwerveModuleState(.2, Rotation2d.fromRadians(0)));
-          rearLeft.setDesiredState(new SwerveModuleState(.2, Rotation2d.fromRadians(0)));
-          rearRight.setDesiredState(new SwerveModuleState(.2, Rotation2d.fromRadians(0)));
+          frontLeft.setDesiredState(new SwerveModuleVelocity(.2, Rotation2d.fromRadians(0)));
+          frontRight.setDesiredState(new SwerveModuleVelocity(.2, Rotation2d.fromRadians(0)));
+          rearLeft.setDesiredState(new SwerveModuleVelocity(.2, Rotation2d.fromRadians(0)));
+          rearRight.setDesiredState(new SwerveModuleVelocity(.2, Rotation2d.fromRadians(0)));
         });
   }
 
@@ -463,15 +455,15 @@ public class Drive extends SubsystemBase {
    * @return currently-estimated pose of robot
    */
   public Pose2d getPose() {
-    return odometry.getPoseMeters();
+    return odometry.getPose();
   }
 
-  public SwerveModuleState[] getSwerveModuleStates() {
-    return modules.stream().map(m -> m.getState()).toArray(SwerveModuleState[]::new);
+  public SwerveModuleVelocity[] getSwerveModuleStates() {
+    return modules.stream().map(m -> m.getState()).toArray(SwerveModuleVelocity[]::new);
   }
 
-  public SwerveModuleState[] getDesiredSwerveModuleStates() {
-    return modules.stream().map(m -> m.getDesiredState()).toArray(SwerveModuleState[]::new);
+  public SwerveModuleVelocity[] getDesiredSwerveModuleStates() {
+    return modules.stream().map(m -> m.getDesiredState()).toArray(SwerveModuleVelocity[]::new);
   }
 
   public double[] getVoltage() {
@@ -566,7 +558,7 @@ public class Drive extends SubsystemBase {
     // if gyro is inverted, getRotation2d() --- getAngle() can be negated
     swerveEstimator.update(gyro.getRotation2d(), getSwerveModulePosition());
 
-    Epilogue.getConfig().backend.log("pose", getPose2d(), Pose2d.struct);
+    // Epilogue.getConfig().backend.log("pose", getPose2d(), Pose2d.struct);
 
 
     // // List<EstimatedRobotPose> visionUpdates = vision.getVisionUpdates();
@@ -579,7 +571,7 @@ public class Drive extends SubsystemBase {
 
     // SmartDashboard.getNumber("Angle", getAngle());
     Telemetry.log("Gyro Angle", getAngle());
-    SmartDashboard.updateValues();
+    // SmartDashboard.updateValues();
     Telemetry.log("angle", getAngle());
   }
 }
