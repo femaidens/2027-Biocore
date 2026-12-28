@@ -15,7 +15,7 @@ import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.controller.SimpleMotorFeedforward;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Tunable;
 import org.wpilib.tunable.Selectable;
@@ -42,7 +42,7 @@ public class ModuleKraken {
 
     private final double chassisAngularOffset;
 
-    private SwerveModuleState desiredState; 
+    private SwerveModuleVelocity desiredState; 
     double angleSetpoint;
     
     private double voltage; 
@@ -77,13 +77,13 @@ public class ModuleKraken {
         turnMotor.setPosition(absolutePosition);
     }
 
-    public SwerveModuleState getState() {
-        return new SwerveModuleState(getDriveVelocity(),
+    public SwerveModuleVelocity getState() {
+        return new SwerveModuleVelocity(getDriveVelocity(),
                 new Rotation2d(getTurnAngle() - chassisAngularOffset));
     }
 
-    public void setDesiredState(SwerveModuleState state) {
-        state.optimize(getState().angle);
+    public void setDesiredState(SwerveModuleVelocity state) {
+        state = state.optimize(getState().angle);
         driveMotor.setVoltage(
         driveFF.calculate(state.velocity) + drivePIDController.calculate(getDriveVelocity(), state.velocity));
         
@@ -95,8 +95,8 @@ public class ModuleKraken {
         desiredState = state;
     }
 
-    public void setDesiredStateNoPID(SwerveModuleState state) {
-        state.optimize(getState().angle);
+    public void setDesiredStateNoPID(SwerveModuleVelocity state) {
+        state = state.optimize(getState().angle);
         angleSetpoint = state.angle.getRadians();
         driveMotor.setVoltage(driveFF.calculate(state.velocity));
         // going right breaks the frontleft motor but you can fix it bro!!! but I can't fix any of the other ones
@@ -171,7 +171,7 @@ public class ModuleKraken {
         return new SwerveModulePosition(getDrivePosition(), getState().angle);
     }
 
-    public SwerveModuleState getDesiredState() {
+    public SwerveModuleVelocity getDesiredState() {
         return desiredState;
     }
 
@@ -195,24 +195,24 @@ public class ModuleKraken {
         driveMotor.setPosition(0);
     }
 
-    public static SwerveModuleState optimizeTest(SwerveModuleState desiredState, Rotation2d currentAngle) {
+    public static SwerveModuleVelocity optimizeTest(SwerveModuleVelocity desiredState, Rotation2d currentAngle) {
         Rotation2d delta = desiredState.angle.minus(currentAngle);
         if (Math.abs(delta.getRadians()) == Math.PI) {
-            return new SwerveModuleState(
+            return new SwerveModuleVelocity(
                     -desiredState.velocity,
                     currentAngle);
         } else if (Math.abs(delta.getRadians()) > (3 * Math.PI) / 2) {
-            return new SwerveModuleState(
+            return new SwerveModuleVelocity(
                     desiredState.velocity,
                     desiredState.angle.rotateBy(Rotation2d.fromRadians(-(2 * Math.PI - delta.getRadians()))));
         } else if (Math.abs(delta.getRadians()) > Math.PI / 2) {
-            return new SwerveModuleState(
+            return new SwerveModuleVelocity(
                     -desiredState.velocity,
                     desiredState.angle.rotateBy(Rotation2d.fromRadians(-(Math.PI - delta.getRadians()))));
         }
 
         else {
-            return new SwerveModuleState(desiredState.velocity, desiredState.angle);
+            return new SwerveModuleVelocity(desiredState.velocity, desiredState.angle);
         }
     }
 
