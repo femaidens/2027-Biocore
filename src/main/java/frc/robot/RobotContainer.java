@@ -5,25 +5,18 @@
 package frc.robot;
 
 import frc.robot.Constants.OperatorConstants;
-import frc.robot.autos.ShootPreloaded;
-import frc.robot.autos.ShootTrench;
-import frc.robot.commands.Shooting;
-import frc.robot.subsystems.AutoShooter;
 import frc.robot.subsystems.Drive;
 import frc.robot.subsystems.DriveConstants;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.smartdashboard.SendableChooser;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Tunable;
 import org.wpilib.tunable.Selectable;
 import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import org.wpilib.command2.RunCommand;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.Trigger;
-import frc.robot.subsystems.Hopper;
-import frc.robot.subsystems.Intake;
-//Adding
 import org.wpilib.epilogue.Logged;
 import org.wpilib.command2.sysid.SysIdRoutine;
 import org.wpilib.command2.sysid.SysIdRoutine.Direction;
@@ -47,12 +40,6 @@ import org.wpilib.command2.sysid.SysIdRoutine.Direction;
       new CommandXboxController(OperatorConstants.OPERATOR_PORT);
 
       private final Drive drive;
-      private final AutoShooter autoshooter;
-      private final Intake intake;
-      private final Hopper hopper;
-      private final Shooting shooting;
-
-      private SendableChooser<Command> autonChooser;
 
       //private final Pose2d kClimbPose;
 
@@ -60,12 +47,6 @@ import org.wpilib.command2.sysid.SysIdRoutine.Direction;
   public RobotContainer() {
     // Configure the trigger bindings
         drive = new Drive();
-        autoshooter = new AutoShooter(drive);
-        hopper = new Hopper();
-        intake = new Intake();
-        shooting = new Shooting();
-
-        autonChooser = new SendableChooser<>();
 
         // kClimbPose = new Pose2d(
 
@@ -74,8 +55,6 @@ import org.wpilib.command2.sysid.SysIdRoutine.Direction;
         configureBindings();
         configureDefaultCmds();
         configureAuton();
-
-        SmartDashboard.putData(autoshooter);
   }
  private void configureDefaultCmds() {
         drive.setDefaultCommand(
@@ -96,72 +75,11 @@ import org.wpilib.command2.sysid.SysIdRoutine.Direction;
    * joysticks}.
    */
   private void configureBindings() {
-
     driveJoy.rightBumper().onTrue(
       drive.runOnce(() -> drive.zeroHeading())
     );
-
-    // driveJoy.x().onTrue(
-    //   autoshooter.resetMotorPositionCmd()
-    // );
-
-    driveJoy.x().onTrue(autoshooter.resetMotorPositionCmd());
-    
-    operJoy.leftTrigger().onTrue(intake.setAngleUpDownCmd()).onFalse(intake.stopAngleMotorCmd());
-
-    operJoy.leftBumper().whileTrue(intake.reverseIntakeMotorCmd()).onFalse(intake.stopIntakeMotorCmd());
-
-    operJoy.rightTrigger().whileTrue(shooting.prepareShot(hopper));
-
-    operJoy.rightBumper().onTrue(autoshooter.resetMotorPositionCmd());
-
-    operJoy.povUp().whileTrue(autoshooter.runAngleMotorCmd()).onFalse(autoshooter.stopAngleMotorCmd());
-
-    operJoy.povDown().whileTrue(autoshooter.reverseAngleMotorCmd()).onFalse(autoshooter.stopAngleMotorCmd());
-
-    operJoy.povLeft().whileTrue(intake.setAngleDownCmd()).onFalse(intake.stopAngleMotorCmd());
-
-    operJoy.povRight().whileTrue(intake.setAngleUpCmd()).onFalse(intake.stopAngleMotorCmd());
-    operJoy.start().whileTrue(hopper.reverseHopperCmd());
-    operJoy.back().whileTrue(autoshooter.stopShooterMotorCmd());
-
-    // operJoy.start().whileTrue(autoshooter.reverseShooterMotorCmd()).onFalse(autoshooter.stopShooterMotorCmd());
-
-    operJoy.a().whileTrue(autoshooter.shootHubFlushCmd()).onFalse(autoshooter.stopShooterMotorCmd());
-
-    operJoy.x().whileTrue(autoshooter.shootTrenchCmd()).onFalse(autoshooter.stopShooterMotorCmd());
-
-    operJoy.y().whileTrue(autoshooter.testShootCmd()).onFalse(autoshooter.stopShooterMotorCmd());
-
-    operJoy.b().whileTrue(intake.setIntakeMotorCmd()).onFalse(intake.stopIntakeMotorCmd());
-
-
-    
-  // operJoy.x().whileTrue(autoshooter.runShooterMotorCmd()).onFalse(autoshooter.stopShooterMotorCmd());
-
-
-
-
-
-
-
-
-  // operJoy.x().whileTrue(autoshooter.shootPIDtestCMD()).onFalse(autoshooter.stopShooterMotorCmd());
-
-  // operJoy.b().whileTrue(shooting.prepareShot(hopper, autoshooter));
-
-    // Schedule `ExampleCommand` when `exampleCondition` changes to `true`
-    // new Trigger(m_exampleSubsystem::exampleCondition)
-    //     .onTrue(new ExampleCommand(m_exampleSubsystem));
-
-    // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
-    // cancelling on release.
-    //m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
   }
     public void configureAuton(){
-        autonChooser.addOption("Shoot Preloaded", new ShootPreloaded(shooting, autoshooter, hopper));
-        autonChooser.addOption("Shoot Trench", new ShootTrench(shooting, autoshooter, hopper));
-        SmartDashboard.putData("Choose auto: ", autonChooser);
     }
   /**
    * Use this to pass the autonomous command to the main {@link Robot} class.
@@ -169,7 +87,6 @@ import org.wpilib.command2.sysid.SysIdRoutine.Direction;
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
-            return autonChooser.getSelected();
-
+    return Commands.none();
   }
 }

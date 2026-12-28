@@ -8,8 +8,6 @@ import static org.wpilib.units.Units.Radians;
 import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.units.Units.Volts;
 
-
-
 import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.units.Units.Volts;
 
@@ -20,15 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 
-import javax.crypto.spec.DHGenParameterSpec;
-
-import org.photonvision.EstimatedRobotPose;
-
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.SignalLogger;
-import com.studica.frc.AHRS;
-import com.studica.frc.AHRS.NavXComType;
 
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.controller.PIDController;
@@ -566,7 +558,7 @@ public class Drive extends SubsystemBase {
     // if gyro is inverted, getRotation2d() --- getAngle() can be negated
     swerveEstimator.update(gyro.getRotation2d(), getSwerveModulePosition());
 
-    Epilogue.getConfig().backend.log("pose", getPose2d(), Pose2d.struct);
+    // Epilogue.getConfig().backend.log("pose", getPose2d(), Pose2d.struct);
 
 
     // // List<EstimatedRobotPose> visionUpdates = vision.getVisionUpdates();
@@ -579,7 +571,7 @@ public class Drive extends SubsystemBase {
 
     // SmartDashboard.getNumber("Angle", getAngle());
     Telemetry.log("Gyro Angle", getAngle());
-    SmartDashboard.updateValues();
+    // SmartDashboard.updateValues();
     Telemetry.log("angle", getAngle());
   }
 }
