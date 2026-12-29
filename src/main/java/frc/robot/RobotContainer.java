@@ -73,6 +73,7 @@ public class RobotContainer {
     driveJoy.rightBumper().onTrue(drive.runOnce(() -> drive.zeroHeading()));
   }
 
+  /** Sets up the autonomous routines. There are none yet. */
   public void configureAuton() {}
 
   /**
