@@ -11,209 +11,216 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
+import frc.robot.subsystems.DriveConstants.Translation;
+import frc.robot.subsystems.DriveConstants.Turn;
+import org.wpilib.epilogue.Logged;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.controller.SimpleMotorFeedforward;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.telemetry.Telemetry;
-import org.wpilib.tunable.Tunable;
-import org.wpilib.tunable.Selectable;
-import frc.robot.subsystems.DriveConstants.Translation;
-import frc.robot.subsystems.DriveConstants.Turn;
-import org.wpilib.epilogue.Logged;
 
 @Logged
 public class ModuleKraken {
-    private final TalonFX driveMotor;
-    private final TalonFX turnMotor;
+  private final TalonFX driveMotor;
+  private final TalonFX turnMotor;
 
-    // This is both an absolute and relative encoder
-    // private final CANcoder driveEncoder;
-    private final CANcoder turnEncoder; 
-    //PID? 
-    private final PIDController drivePIDController; 
-    private final PIDController turnPIDController; //log
-    
-    private final SimpleMotorFeedforward driveFF;
-    private final SimpleMotorFeedforward turnFF;
+  // This is both an absolute and relative encoder
+  // private final CANcoder driveEncoder;
+  private final CANcoder turnEncoder;
+  // PID?
+  private final PIDController drivePIDController;
+  private final PIDController turnPIDController; // log
 
-    private final MagnetSensorConfigs directionConfig;
+  private final SimpleMotorFeedforward driveFF;
+  private final SimpleMotorFeedforward turnFF;
 
-    private final double chassisAngularOffset;
+  private final MagnetSensorConfigs directionConfig;
 
-    private SwerveModuleVelocity desiredState; 
-    double angleSetpoint;
-    
-    private double voltage; 
+  private final double chassisAngularOffset;
 
-    public ModuleKraken(int driveID, int turnID, int CANCoderID, double magnetOffset, double chassisAngularOffset,
-            boolean turnInverted) {
-        this.chassisAngularOffset = chassisAngularOffset;
+  private SwerveModuleVelocity desiredState;
+  double angleSetpoint;
 
-        driveMotor = new TalonFX(driveID, Translation.CAN_BUS);
-        configureDriveTalon(driveMotor, Translation.CURRENT_LIMIT);
+  private double voltage;
 
-        turnMotor = new TalonFX(turnID, Translation.CAN_BUS);
-        configureTurnTalon(turnMotor, CANCoderID, Turn.CURRENT_LIMIT, turnInverted);
+  public ModuleKraken(
+      int driveID,
+      int turnID,
+      int CANCoderID,
+      double magnetOffset,
+      double chassisAngularOffset,
+      boolean turnInverted) {
+    this.chassisAngularOffset = chassisAngularOffset;
 
-        drivePIDController = new PIDController(Translation.PID.P, Translation.PID.I, Translation.PID.D); 
-        turnPIDController = new PIDController(Turn.PID.P,Turn.PID.I, Turn.PID.D);
-        turnPIDController.enableContinuousInput(-Math.PI, Math.PI);
+    driveMotor = new TalonFX(driveID, Translation.CAN_BUS);
+    configureDriveTalon(driveMotor, Translation.CURRENT_LIMIT);
 
-        driveFF = new SimpleMotorFeedforward(Translation.FF.S, Translation.FF.V);
-        turnFF = new SimpleMotorFeedforward(Turn.FF.S, Turn.FF.V);
-        // DEVICE IDS SHOULD BE CHANGED!! 
-        driveMotor.setPosition(0);  
-        
+    turnMotor = new TalonFX(turnID, Translation.CAN_BUS);
+    configureTurnTalon(turnMotor, CANCoderID, Turn.CURRENT_LIMIT, turnInverted);
 
-        directionConfig = new MagnetSensorConfigs();
-        turnEncoder = new CANcoder(CANCoderID, Translation.CAN_BUS);
-        directionConfig.withAbsoluteSensorDiscontinuityPoint(0.5);
-        directionConfig.MagnetOffset = magnetOffset;
-        turnEncoder.getConfigurator().apply(directionConfig.withSensorDirection(SensorDirectionValue.CounterClockwise_Positive));
+    drivePIDController = new PIDController(Translation.PID.P, Translation.PID.I, Translation.PID.D);
+    turnPIDController = new PIDController(Turn.PID.P, Turn.PID.I, Turn.PID.D);
+    turnPIDController.enableContinuousInput(-Math.PI, Math.PI);
 
-        double absolutePosition = turnEncoder.getAbsolutePosition().waitForUpdate(0.1).getValueAsDouble();
-        turnMotor.setPosition(absolutePosition);
+    driveFF = new SimpleMotorFeedforward(Translation.FF.S, Translation.FF.V);
+    turnFF = new SimpleMotorFeedforward(Turn.FF.S, Turn.FF.V);
+    // DEVICE IDS SHOULD BE CHANGED!!
+    driveMotor.setPosition(0);
+
+    directionConfig = new MagnetSensorConfigs();
+    turnEncoder = new CANcoder(CANCoderID, Translation.CAN_BUS);
+    directionConfig.withAbsoluteSensorDiscontinuityPoint(0.5);
+    directionConfig.MagnetOffset = magnetOffset;
+    turnEncoder
+        .getConfigurator()
+        .apply(directionConfig.withSensorDirection(SensorDirectionValue.CounterClockwise_Positive));
+
+    double absolutePosition =
+        turnEncoder.getAbsolutePosition().waitForUpdate(0.1).getValueAsDouble();
+    turnMotor.setPosition(absolutePosition);
+  }
+
+  public SwerveModuleVelocity getState() {
+    return new SwerveModuleVelocity(
+        getDriveVelocity(), new Rotation2d(getTurnAngle() - chassisAngularOffset));
+  }
+
+  public void setDesiredState(SwerveModuleVelocity state) {
+    state = state.optimize(getState().angle);
+    driveMotor.setVoltage(
+        driveFF.calculate(state.velocity)
+            + drivePIDController.calculate(getDriveVelocity(), state.velocity));
+
+    if (Math.abs(turnPIDController.getError()) < .2) {
+      turnMotor.setVoltage(0);
+    } else {
+      turnMotor.setVoltage(
+          turnPIDController.calculate(getState().angle.getRadians(), state.angle.getRadians()));
+    }
+    desiredState = state;
+  }
+
+  public void setDesiredStateNoPID(SwerveModuleVelocity state) {
+    state = state.optimize(getState().angle);
+    angleSetpoint = state.angle.getRadians();
+    driveMotor.setVoltage(driveFF.calculate(state.velocity));
+    // going right breaks the frontleft motor but you can fix it bro!!! but I can't fix any of the
+    // other ones
+    voltage = turnPIDController.calculate(getState().angle.getRadians(), angleSetpoint);
+    turnMotor.setVoltage(voltage);
+    Telemetry.log("Swerve " + driveMotor.getDeviceID() + ":", state.toString());
+    desiredState = state;
+  }
+
+  public double getVoltage() {
+    return voltage;
+  }
+
+  public double getAbsolute() {
+    return turnEncoder.getAbsolutePosition().getValueAsDouble();
+  }
+
+  /**
+   * This configures a TalonFX motor's neutral mode to brake and sets the current limit
+   *
+   * @param
+   */
+  public static void configureDriveTalon(TalonFX motor, int currentLimit) {
+    TalonFXConfiguration config = new TalonFXConfiguration();
+    // config.Feedback.SensorToMechanismRatio = 1 / Translation.POS_CONVERSION_FACTOR;
+    config.CurrentLimits.SupplyCurrentLimit = currentLimit;
+    config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+
+    motor.getConfigurator().apply(config);
+  }
+
+  /**
+   * Configures turning TalonFX motor (sensor ratio, current limit, brake)
+   *
+   * @param motor
+   * @param encoderID
+   * @param currentLimit
+   * @param inverted
+   */
+  public static void configureTurnTalon(
+      TalonFX motor, int encoderID, int currentLimit, boolean inverted) {
+    TalonFXConfiguration config = new TalonFXConfiguration();
+    config.Feedback.FeedbackRemoteSensorID = encoderID;
+    config.Feedback.SensorToMechanismRatio =
+        1.0; // / Translation.POS_CONVERSION_FACTOR; // cancoder seems to be
+    // attached outside of gearbox
+    config.CurrentLimits.SupplyCurrentLimit = currentLimit;
+    config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+    // config.MotorOutput.Inverted = inverted ? InvertedValue.CounterClockwise_Positive : IN;
+
+    // motor.setNeutralMode(NeutralModeValue.Brake);
+    // motor.getConfigurator().apply(new
+    // CurrentLimitsConfigs().withSupplyCurrentLimit(currentLimit));
+    // motor.getConfigurator().apply(new
+    // FeedbackConfigs().withSensorToMechanismRatio(Translation.POS_CONVERSION_FACTOR));
+
+    if (inverted) {
+      config.MotorOutput.withInverted(InvertedValue.CounterClockwise_Positive);
+    } else {
+      config.MotorOutput.withInverted(InvertedValue.Clockwise_Positive);
     }
 
-    public SwerveModuleVelocity getState() {
-        return new SwerveModuleVelocity(getDriveVelocity(),
-                new Rotation2d(getTurnAngle() - chassisAngularOffset));
+    motor.getConfigurator().apply(config);
+  }
+
+  public void setDriveVoltage(double volts) {
+    driveMotor.setVoltage(volts);
+  }
+
+  public void setTurnVoltage(double volts) {
+    turnMotor.setVoltage(volts);
+  }
+
+  public SwerveModulePosition getSwerveModulePosition() {
+    return new SwerveModulePosition(getDrivePosition(), getState().angle);
+  }
+
+  public SwerveModuleVelocity getDesiredState() {
+    return desiredState;
+  }
+
+  public double getTurnVelocity() {
+    return turnEncoder.getVelocity().getValueAsDouble() * Turn.VEL_CONVERSION_FACTOR;
+  }
+
+  public double getDriveVelocity() {
+    return driveMotor.getVelocity().getValueAsDouble() * Translation.VEL_CONVERSION_FACTOR;
+  }
+
+  public double getDrivePosition() {
+    return driveMotor.getPosition().getValueAsDouble() * Translation.POS_CONVERSION_FACTOR;
+  }
+
+  public double getTurnAngle() {
+    return turnEncoder.getAbsolutePosition().getValueAsDouble() / Turn.POS_CONVERSION_FACTOR;
+  }
+
+  public void resetEncoders() {
+    driveMotor.setPosition(0);
+  }
+
+  public static SwerveModuleVelocity optimizeTest(
+      SwerveModuleVelocity desiredState, Rotation2d currentAngle) {
+    Rotation2d delta = desiredState.angle.minus(currentAngle);
+    if (Math.abs(delta.getRadians()) == Math.PI) {
+      return new SwerveModuleVelocity(-desiredState.velocity, currentAngle);
+    } else if (Math.abs(delta.getRadians()) > (3 * Math.PI) / 2) {
+      return new SwerveModuleVelocity(
+          desiredState.velocity,
+          desiredState.angle.rotateBy(Rotation2d.fromRadians(-(2 * Math.PI - delta.getRadians()))));
+    } else if (Math.abs(delta.getRadians()) > Math.PI / 2) {
+      return new SwerveModuleVelocity(
+          -desiredState.velocity,
+          desiredState.angle.rotateBy(Rotation2d.fromRadians(-(Math.PI - delta.getRadians()))));
+    } else {
+      return new SwerveModuleVelocity(desiredState.velocity, desiredState.angle);
     }
-
-    public void setDesiredState(SwerveModuleVelocity state) {
-        state = state.optimize(getState().angle);
-        driveMotor.setVoltage(
-        driveFF.calculate(state.velocity) + drivePIDController.calculate(getDriveVelocity(), state.velocity));
-        
-        if(Math.abs(turnPIDController.getError()) < .2) {
-            turnMotor.setVoltage(0);
-        } else {
-            turnMotor.setVoltage(turnPIDController.calculate(getState().angle.getRadians(), state.angle.getRadians()));
-        }
-        desiredState = state;
-    }
-
-    public void setDesiredStateNoPID(SwerveModuleVelocity state) {
-        state = state.optimize(getState().angle);
-        angleSetpoint = state.angle.getRadians();
-        driveMotor.setVoltage(driveFF.calculate(state.velocity));
-        // going right breaks the frontleft motor but you can fix it bro!!! but I can't fix any of the other ones
-        voltage = turnPIDController.calculate(getState().angle.getRadians(), angleSetpoint);
-        turnMotor.setVoltage(voltage);
-        Telemetry.log("Swerve " + driveMotor.getDeviceID() + ":", state.toString());
-        desiredState = state;
-    }
-
-    public double getVoltage(){
-        return voltage;
-    }
-
-    public double getAbsolute(){
-        return turnEncoder.getAbsolutePosition().getValueAsDouble();
-    }
-
-    /**
-     * This configures a TalonFX motor's neutral mode to brake and sets the current
-     * limit
-     * 
-     * @param 
-     */
-    public static void configureDriveTalon(TalonFX motor, int currentLimit) {
-        TalonFXConfiguration config = new TalonFXConfiguration();
-        // config.Feedback.SensorToMechanismRatio = 1 / Translation.POS_CONVERSION_FACTOR;
-        config.CurrentLimits.SupplyCurrentLimit = currentLimit;
-        config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-
-        motor.getConfigurator().apply(config);
-    }
-
-    /**
-     * Configures turning TalonFX motor (sensor ratio, current limit, brake)
-     * @param motor
-     * @param encoderID
-     * @param currentLimit
-     * @param inverted
-     */
-    public static void configureTurnTalon(TalonFX motor, int encoderID, int currentLimit, boolean inverted) {
-        TalonFXConfiguration config = new TalonFXConfiguration();
-        config.Feedback.FeedbackRemoteSensorID = encoderID;
-        config.Feedback.SensorToMechanismRatio = 1.0; // / Translation.POS_CONVERSION_FACTOR; // cancoder seems to be
-                                                      // attached outside of gearbox
-        config.CurrentLimits.SupplyCurrentLimit = currentLimit;
-        config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-        // config.MotorOutput.Inverted = inverted ? InvertedValue.CounterClockwise_Positive : IN;
-
-        // motor.setNeutralMode(NeutralModeValue.Brake); 
-        // motor.getConfigurator().apply(new CurrentLimitsConfigs().withSupplyCurrentLimit(currentLimit));
-        // motor.getConfigurator().apply(new FeedbackConfigs().withSensorToMechanismRatio(Translation.POS_CONVERSION_FACTOR));
-
-        if(inverted){
-        config.MotorOutput.withInverted(InvertedValue.CounterClockwise_Positive);
-        }
-        else{
-            config.MotorOutput.withInverted(InvertedValue.Clockwise_Positive);
-        }
-
-        motor.getConfigurator().apply(config);  
-    }
-
-    public void setDriveVoltage(double volts) {
-        driveMotor.setVoltage(volts);
-    }
-
-    public void setTurnVoltage(double volts) {
-        turnMotor.setVoltage(volts);
-    }
-
-    public SwerveModulePosition getSwerveModulePosition() {
-        return new SwerveModulePosition(getDrivePosition(), getState().angle);
-    }
-
-    public SwerveModuleVelocity getDesiredState() {
-        return desiredState;
-    }
-
-    public double getTurnVelocity() {
-        return turnEncoder.getVelocity().getValueAsDouble() * Turn.VEL_CONVERSION_FACTOR;
-    }
-
-    public double getDriveVelocity() {
-        return driveMotor.getVelocity().getValueAsDouble() * Translation.VEL_CONVERSION_FACTOR;
-    }
-
-    public double getDrivePosition() {
-        return driveMotor.getPosition().getValueAsDouble() * Translation.POS_CONVERSION_FACTOR;
-    }
-
-    public double getTurnAngle() {
-        return turnEncoder.getAbsolutePosition().getValueAsDouble() / Turn.POS_CONVERSION_FACTOR;
-    }
-
-    public void resetEncoders() {
-        driveMotor.setPosition(0);
-    }
-
-    public static SwerveModuleVelocity optimizeTest(SwerveModuleVelocity desiredState, Rotation2d currentAngle) {
-        Rotation2d delta = desiredState.angle.minus(currentAngle);
-        if (Math.abs(delta.getRadians()) == Math.PI) {
-            return new SwerveModuleVelocity(
-                    -desiredState.velocity,
-                    currentAngle);
-        } else if (Math.abs(delta.getRadians()) > (3 * Math.PI) / 2) {
-            return new SwerveModuleVelocity(
-                    desiredState.velocity,
-                    desiredState.angle.rotateBy(Rotation2d.fromRadians(-(2 * Math.PI - delta.getRadians()))));
-        } else if (Math.abs(delta.getRadians()) > Math.PI / 2) {
-            return new SwerveModuleVelocity(
-                    -desiredState.velocity,
-                    desiredState.angle.rotateBy(Rotation2d.fromRadians(-(Math.PI - delta.getRadians()))));
-        }
-
-        else {
-            return new SwerveModuleVelocity(desiredState.velocity, desiredState.angle);
-        }
-    }
-
+  }
 }

@@ -4,13 +4,10 @@
 
 package frc.robot;
 
-import org.wpilib.framework.TimedRobot;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
-
-import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
-import org.wpilib.system.DataLogManager;
+import org.wpilib.framework.TimedRobot;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -18,7 +15,7 @@ import org.wpilib.system.DataLogManager;
  * this project, you must also update the Main.java file in the project.
  */
 @Logged
- public class Robot extends TimedRobot {
+public class Robot extends TimedRobot {
   private Command m_autonomousCommand;
 
   private final RobotContainer m_robotContainer;
@@ -59,8 +56,8 @@ import org.wpilib.system.DataLogManager;
   /** This autonomous runs the autonomous command selected by your {@link RobotContainer} class. */
   @Override
   public void autonomousStart() {
-      m_autonomousCommand = m_robotContainer.getAutonomousCommand();
-      CommandScheduler.getInstance().schedule(m_autonomousCommand);
+    m_autonomousCommand = m_robotContainer.getAutonomousCommand();
+    CommandScheduler.getInstance().schedule(m_autonomousCommand);
   }
 
   /** This function is called periodically during autonomous. */

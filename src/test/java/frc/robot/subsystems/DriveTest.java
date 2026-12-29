@@ -16,7 +16,6 @@
 // import org.wpilib.math.util.MathUtil;
 // import org.wpilib.math.controller.PIDController;
 
-
 // import org.wpilib.math.geometry.Pose2d;
 // import org.wpilib.math.geometry.Rotation2d;
 // import org.wpilib.math.geometry.Translation2d;
@@ -51,7 +50,7 @@
 // void testRotationMath() {
 //     double robotX = 6;
 //     double robotY = 8;
-//     Rotation2d robotRotation = new Rotation2d(Math.PI/2); 
+//     Rotation2d robotRotation = new Rotation2d(Math.PI/2);
 //     Pose2d fakeShooterPose = new Pose2d(robotX, robotY, robotRotation);
 //     doReturn(fakeShooterPose).when(drive).getShooterPose2d();
 
@@ -62,19 +61,19 @@
 
 //     Rotation2d calculatedAngle = drive.unitTestRotation();
 
-//     double actualTargetX = targetX + 0.343; 
+//     double actualTargetX = targetX + 0.343;
 //     double actualTargetY = targetY;
 
-//     double dx = actualTargetX - robotX; 
-//     double dy = actualTargetY - robotY; 
+//     double dx = actualTargetX - robotX;
+//     double dy = actualTargetY - robotY;
 
 //     double displacementAngleRad = Math.atan2(dy, dx);
 //     double expectedRadians = displacementAngleRad + Math.toRadians(90);
 
 //     expectedRadians = MathUtil.angleModulus(expectedRadians);
 //     double resultRadians = MathUtil.angleModulus(calculatedAngle.getRadians());
-    
-//     assertEquals(expectedRadians, resultRadians, 0.0001, 
+
+//     assertEquals(expectedRadians, resultRadians, 0.0001,
 //         "tsk tsk tsk");
 // }
 // }
