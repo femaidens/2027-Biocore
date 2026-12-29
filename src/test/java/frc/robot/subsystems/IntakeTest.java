@@ -57,7 +57,8 @@
 
 //   @BeforeEach
 //   void setUp() {
-//     intake = new Intake(intakeMotor, followerIntakeMotor, angleMotor, encoder, anglePid, errorMargin);
+//     intake = new Intake(intakeMotor, followerIntakeMotor, angleMotor, encoder, anglePid,
+// errorMargin);
 //   }
 
 //   @Test
@@ -65,7 +66,7 @@
 //     Command cmd = intake.setIntakeMotorCmd();
 
 //     cmd.initialize();
-//     cmd.execute(); 
+//     cmd.execute();
 
 //     verify(intakeMotor).set(IntakeConstants.INTAKE_MOTOR_SPEED);
 //   }
@@ -78,11 +79,11 @@
 
 //     Command setAnglePid = intake.setAnglePidCmd(20);
 //     setAnglePid.initialize();
-//     setAnglePid.execute(); 
+//     setAnglePid.execute();
 
 //     assertEquals(0, intake.getAngle(), 0.001);
 //     assertFalse(intake.atAngle(), "Angle should not be at setpoint");
-    
+
 //     verify(angleMotor).setVoltage(anyDouble());
 //     verify(anglePid).calculate(0,20);
 //   }
@@ -94,11 +95,11 @@
 
 //     Command setAnglePid = intake.setAnglePidCmd(90);
 //     setAnglePid.initialize();
-//     setAnglePid.execute(); 
+//     setAnglePid.execute();
 
 //     assertEquals(90.0, intake.getAngle(), 0.001);
 //     assertTrue(intake.atAngle(), "Angle should be at setpoint");
-    
+
 //     verify(angleMotor).setVoltage(anyDouble());
 //     verify(anglePid).calculate(90,90);
 
@@ -110,11 +111,11 @@
 
 //     Command setAngle = intake.setAngleUpDownCmd();
 //     setAngle.initialize();
-//     setAngle.execute(); 
+//     setAngle.execute();
 
 //     assertEquals(72.0, intake.getAngle(), 0.001);
 //     assertTrue(intake.atAngle(), "Angle should be at setpoint");
-    
+
 //     verify(angleMotor).setVoltage(anyDouble());
 //     verify(anglePid).calculate(72,90);
 

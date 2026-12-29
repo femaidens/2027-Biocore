@@ -5,11 +5,6 @@
 package frc.robot;
 
 import com.ctre.phoenix6.CANBus;
-
-import org.wpilib.math.trajectory.TrapezoidProfile;
-
-import com.ctre.phoenix6.CANBus;
-//adding
 import org.wpilib.epilogue.Logged;
 
 /**
@@ -20,7 +15,6 @@ import org.wpilib.epilogue.Logged;
  * <p>It is advised to statically import this class (or one of its inner classes) wherever the
  * constants are needed, to reduce verbosity.
  */
-
 @Logged
 public final class Constants {
   public static class OperatorConstants {
@@ -28,22 +22,22 @@ public final class Constants {
     public static final int OPERATOR_PORT = 1;
   }
 
-    public static class HopperConstants{
-        public static final double MOTORSPEED = 1.0; //0.9
-        public static final double INDEXER_CURRENT_LIMIT = 30; 
-        public static final double HOPPER_CURRENT_LIMIT = 40;
-        public static final CANBus canbus = new CANBus("rio");
-    }
+  public static class HopperConstants {
+    public static final double MOTORSPEED = 1.0; // 0.9
+    public static final double INDEXER_CURRENT_LIMIT = 30;
+    public static final double HOPPER_CURRENT_LIMIT = 40;
+    public static final CANBus canbus = new CANBus("rio");
+  }
 
   public static class IntakeConstants {
     public static final int CURRENT_LIMIT = 30;
     public static final double INTAKE_MOTOR_SPEED = 1.0;
-    public static final CANBus CANBUS= new CANBus("rio");
+    public static final CANBus CANBUS = new CANBus("rio");
     public static final double PIVOT_SPEED = 0.35;
     public static final double ANGLE_UP = 190; // random values for now until testing
     public static final double ANGLE_DOWN = 296; // same as above
 
-      public static class PIDConstants {
+    public static class PIDConstants {
       public static final double kP = 2;
       public static final double kI = 0;
       public static final double kD = 0;
@@ -52,24 +46,25 @@ public final class Constants {
     public static final int kOperatorControllerPort = 1;
   }
 
-   public static class ShooterConstants{
+  public static class ShooterConstants {
     public static final int CURRENT_LIMIT = 30;
-    public static final double INDEXER_MOTOR_SPEED = 1.0; //0.9
+    public static final double INDEXER_MOTOR_SPEED = 1.0; // 0.9
     public static final double SHOOTER_MOTOR_SPEED = -0.55;
     public static final double SHOOTER_CRUISE_SPEED = -0.05;
     public static final double ANGLE_MOTOR_SPEED = 0.1;
 
     public static final CANBus CANBUS = new CANBus("rio");
-      
+
     public static class PIDConstants {
-      public static final double kP = 0.1; //0.11 for speed 0.7 volts distance approx 150 angle 10
+      public static final double kP = 0.1; // 0.11 for speed 0.7 volts distance approx 150 angle 10
       public static final double kI = 0;
-      public static final double kD = 0.0002; //0.0001
+      public static final double kD = 0.0002; // 0.0001
     }
+
     public static class FFConstants {
       public static final double kS = 0.13052;
       public static final double kV = 0.11939;
     }
   }
 }
-//pls let me merge
+// pls let me merge
