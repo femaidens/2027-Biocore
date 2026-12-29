@@ -45,10 +45,11 @@ public class ModuleKraken {
 
   private double voltage;
 
+  /** Creates a swerve module and configures its motors and encoder. */
   public ModuleKraken(
       int driveID,
       int turnID,
-      int CANCoderID,
+      int canCoderID,
       double magnetOffset,
       double chassisAngularOffset,
       boolean turnInverted) {
@@ -58,7 +59,7 @@ public class ModuleKraken {
     configureDriveTalon(driveMotor, Translation.CURRENT_LIMIT);
 
     turnMotor = new TalonFX(turnID, Translation.CAN_BUS);
-    configureTurnTalon(turnMotor, CANCoderID, Turn.CURRENT_LIMIT, turnInverted);
+    configureTurnTalon(turnMotor, canCoderID, Turn.CURRENT_LIMIT, turnInverted);
 
     drivePIDController = new PIDController(Translation.PID.P, Translation.PID.I, Translation.PID.D);
     turnPIDController = new PIDController(Turn.PID.P, Turn.PID.I, Turn.PID.D);
@@ -70,7 +71,7 @@ public class ModuleKraken {
     driveMotor.setPosition(0);
 
     directionConfig = new MagnetSensorConfigs();
-    turnEncoder = new CANcoder(CANCoderID, Translation.CAN_BUS);
+    turnEncoder = new CANcoder(canCoderID, Translation.CAN_BUS);
     directionConfig.withAbsoluteSensorDiscontinuityPoint(0.5);
     directionConfig.MagnetOffset = magnetOffset;
     turnEncoder
@@ -82,42 +83,47 @@ public class ModuleKraken {
     turnMotor.setPosition(absolutePosition);
   }
 
+  /** Returns the measured drive velocity and wheel angle. */
   public SwerveModuleVelocity getState() {
     return new SwerveModuleVelocity(
         getDriveVelocity(), new Rotation2d(getTurnAngle() - chassisAngularOffset));
   }
 
+  /** Drives the module to a state, with PID and feedforward on the drive motor. */
   public void setDesiredState(SwerveModuleVelocity state) {
-    state = state.optimize(getState().angle);
+    SwerveModuleVelocity optimized = state.optimize(getState().angle);
     driveMotor.setVoltage(
-        driveFF.calculate(state.velocity)
-            + drivePIDController.calculate(getDriveVelocity(), state.velocity));
+        driveFF.calculate(optimized.velocity)
+            + drivePIDController.calculate(getDriveVelocity(), optimized.velocity));
 
     if (Math.abs(turnPIDController.getError()) < .2) {
       turnMotor.setVoltage(0);
     } else {
       turnMotor.setVoltage(
-          turnPIDController.calculate(getState().angle.getRadians(), state.angle.getRadians()));
+          turnPIDController.calculate(getState().angle.getRadians(), optimized.angle.getRadians()));
     }
-    desiredState = state;
+    desiredState = optimized;
   }
 
+  /** Drives the module to a state, with only feedforward on the drive motor. */
   public void setDesiredStateNoPID(SwerveModuleVelocity state) {
-    state = state.optimize(getState().angle);
-    angleSetpoint = state.angle.getRadians();
-    driveMotor.setVoltage(driveFF.calculate(state.velocity));
+    SwerveModuleVelocity optimized = state.optimize(getState().angle);
+    angleSetpoint = optimized.angle.getRadians();
+    driveMotor.setVoltage(driveFF.calculate(optimized.velocity));
     // going right breaks the frontleft motor but you can fix it bro!!! but I can't fix any of the
     // other ones
     voltage = turnPIDController.calculate(getState().angle.getRadians(), angleSetpoint);
     turnMotor.setVoltage(voltage);
-    Telemetry.log("Swerve " + driveMotor.getDeviceID() + ":", state.toString());
-    desiredState = state;
+    Telemetry.log("Swerve " + driveMotor.getDeviceID() + ":", optimized.toString());
+    desiredState = optimized;
   }
 
+  /** Returns the last turn voltage set by setDesiredStateNoPID. */
   public double getVoltage() {
     return voltage;
   }
 
+  /** Returns the absolute encoder reading, in rotations. */
   public double getAbsolute() {
     return turnEncoder.getAbsolutePosition().getValueAsDouble();
   }
@@ -170,48 +176,58 @@ public class ModuleKraken {
     motor.getConfigurator().apply(config);
   }
 
+  /** Sets the drive motor voltage. */
   public void setDriveVoltage(double volts) {
     driveMotor.setVoltage(volts);
   }
 
+  /** Sets the turn motor voltage. */
   public void setTurnVoltage(double volts) {
     turnMotor.setVoltage(volts);
   }
 
+  /** Returns the drive distance and wheel angle. */
   public SwerveModulePosition getSwerveModulePosition() {
     return new SwerveModulePosition(getDrivePosition(), getState().angle);
   }
 
+  /** Returns the last requested state. */
   public SwerveModuleVelocity getDesiredState() {
     return desiredState;
   }
 
+  /** Returns the turn encoder velocity, scaled by the turn velocity conversion factor. */
   public double getTurnVelocity() {
     return turnEncoder.getVelocity().getValueAsDouble() * Turn.VEL_CONVERSION_FACTOR;
   }
 
+  /** Returns the drive velocity, in meters per second. */
   public double getDriveVelocity() {
     return driveMotor.getVelocity().getValueAsDouble() * Translation.VEL_CONVERSION_FACTOR;
   }
 
+  /** Returns the drive distance, in meters. */
   public double getDrivePosition() {
     return driveMotor.getPosition().getValueAsDouble() * Translation.POS_CONVERSION_FACTOR;
   }
 
+  /** Returns the absolute turn angle, in radians. */
   public double getTurnAngle() {
     return turnEncoder.getAbsolutePosition().getValueAsDouble() / Turn.POS_CONVERSION_FACTOR;
   }
 
+  /** Resets the drive motor position to zero. */
   public void resetEncoders() {
     driveMotor.setPosition(0);
   }
 
+  /** Returns an equivalent state that turns the wheel less. */
   public static SwerveModuleVelocity optimizeTest(
       SwerveModuleVelocity desiredState, Rotation2d currentAngle) {
     Rotation2d delta = desiredState.angle.minus(currentAngle);
     if (Math.abs(delta.getRadians()) == Math.PI) {
       return new SwerveModuleVelocity(-desiredState.velocity, currentAngle);
-    } else if (Math.abs(delta.getRadians()) > (3 * Math.PI) / 2) {
+    } else if (Math.abs(delta.getRadians()) > 3 * Math.PI / 2) {
       return new SwerveModuleVelocity(
           desiredState.velocity,
           desiredState.angle.rotateBy(Rotation2d.fromRadians(-(2 * Math.PI - delta.getRadians()))));
