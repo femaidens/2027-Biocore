@@ -50,16 +50,17 @@ public class RobotContainer {
     configureAuton();
   }
 
-  private void configureDefaultCmds() {
+    private void configureDefaultCmds() {
     drive.setDefaultCommand(
         new RunCommand(
             () ->
                 drive.driveRatio(
-                    () -> MathUtil.applyDeadband(-driveJoy.getLeftY(), 0.1),
-                    () -> MathUtil.applyDeadband(-driveJoy.getLeftX(), 0.1),
-                    () -> MathUtil.applyDeadband(-driveJoy.getRightX(), 0.1)),
+                    () -> -driveJoy.getLeftY(),
+                    () -> -driveJoy.getLeftX(),
+                    () -> -driveJoy.getRightX()),
             drive));
   }
+
 
   /**
    * Use this method to define your trigger->command mappings. Triggers can be created via the
