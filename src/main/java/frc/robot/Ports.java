@@ -39,15 +39,12 @@ public final class Ports {
   public static final class IntakePorts {
     public static final int INTAKE_MOTOR = 1;
     public static final int ANGLE_MOTOR = 7;
-    // public static final int FOLLOWER_INTAKE_MOTOR = 0; //unsure
     public static final int ENCODER = 6; // unsure
 
     private IntakePorts() {}
   }
 
   public static final class HopperPorts {
-    // // public static final int INDEX_MOTOR = 0;
-    // public static final int BEAM_BREAK = 1;
     public static final int HOPPER_MOTOR = 0;
 
     private HopperPorts() {}

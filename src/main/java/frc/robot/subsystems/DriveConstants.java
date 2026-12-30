@@ -37,14 +37,14 @@ public final class DriveConstants {
     // modules stuff
     public static final int CURRENT_LIMIT = 40;
     public static final double POS_CONVERSION_FACTOR =
-        WHEEL_DIAMETER * Math.PI / GEAR_RATIO; // meters;
+        WHEEL_DIAMETER * Math.PI / GEAR_RATIO; // meters
     public static final double VEL_CONVERSION_FACTOR =
         WHEEL_DIAMETER * Math.PI / GEAR_RATIO; // meters per second
 
-    public static final double FRONT_LEFT_ANGOFFSET = Math.PI; // -Math.PI / 2;
+    public static final double FRONT_LEFT_ANGOFFSET = Math.PI;
     public static final double FRONT_RIGHT_ANGOFFSET = 0;
-    public static final double REAR_LEFT_ANGOFFSET = Math.PI; // Math.PI;
-    public static final double REAR_RIGHT_ANGOFFSET = 0; // Math.PI / 2;
+    public static final double REAR_LEFT_ANGOFFSET = Math.PI;
+    public static final double REAR_RIGHT_ANGOFFSET = 0;
 
     public static final double FRONT_LEFT_MAG_OFFSET = -0.0891;
     public static final double FRONT_RIGHT_MAG_OFFSET = -0.3696;
@@ -124,7 +124,7 @@ public final class DriveConstants {
     public static final Angle RADIAN_POSE_BLUE = Degrees.of(2266);
 
     public static final int CURRENT_LIMIT = 35;
-    public static final double POS_CONVERSION_FACTOR = 1.0 / (Math.PI * 2); // (2*Math.PI)/(150/7);
+    public static final double POS_CONVERSION_FACTOR = 1.0 / (Math.PI * 2);
     public static final double VEL_CONVERSION_FACTOR = 2 * Math.PI / (150 / 7);
     public static final int AVERAGE_DEPTH = 0;
     public static final AngularVelocity MAX_ANGULAR_VELOCITY = RadiansPerSecond.of(1);
@@ -143,8 +143,6 @@ public final class DriveConstants {
       public static final double S = 0;
       public static final double V = 0;
       public static final double A = 0;
-
-      // public static final double G = 0;
 
       private FF() {}
     }

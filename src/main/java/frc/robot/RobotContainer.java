@@ -23,7 +23,6 @@ import org.wpilib.math.util.MathUtil;
 @Logged
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
-  // private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
 
   // Replace with CommandDualShock4Controller or CommandJoystick if needed
   private final CommandXboxController driveJoy =
@@ -34,16 +33,10 @@ public class RobotContainer {
 
   private final Drive drive;
 
-  // private final Pose2d kClimbPose;
-
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     // Configure the trigger bindings
     drive = new Drive();
-
-    // kClimbPose = new Pose2d(
-
-    // );
 
     configureBindings();
     configureDefaultCmds();
