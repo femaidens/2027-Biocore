@@ -1,8 +1,11 @@
-// // Copyright (c) FIRST and other WPILib contributors.
-// // Open Source Software; you can modify and/or share it under the terms of
-// // the WPILib BSD license file in the root directory of this project.
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
 
-// package frc.robot.subsystems;
+package frc.robot.subsystems;
+
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 // import com.ctre.phoenix6.StatusSignal;
 // import com.ctre.phoenix6.configs.MagnetSensorConfigs;
@@ -33,91 +36,99 @@
 // import org.wpilib.command2.SubsystemBase;
 // import frc.robot.Constants.IntakeConstants;
 
+// These tests are commented out until they are rewritten. Once that code is gone, PMD fails the
+// build until this annotation is removed too.
+@SuppressWarnings("PMD.CommentedOutCode")
 // @ExtendWith(MockitoExtension.class)
-// public class IntakeTest {
-//   /** Creates a new IntakeTest. */
-//   private Intake intake;
+class IntakeTest {
+  // Gradle and PMD fail on test classes with no tests. Delete this once there is a real one.
+  @Disabled("The tests in this file are commented out")
+  @Test
+  void placeholder() {}
 
-//   @Mock
-//   private TalonFX intakeMotor;
+  // /** Creates a new IntakeTest. */
+  // private Intake intake;
 
-//   @Mock
-//   private TalonFX followerIntakeMotor;
+  // @Mock
+  // private TalonFX intakeMotor;
 
-//   @Mock
-//   private TalonFX angleMotor;
+  // @Mock
+  // private TalonFX followerIntakeMotor;
 
-//   @Mock
-//   private DutyCycleEncoder encoder;
+  // @Mock
+  // private TalonFX angleMotor;
 
-//   @Mock
-//   private PIDController anglePid;
+  // @Mock
+  // private DutyCycleEncoder encoder;
 
-//   private double errorMargin;
+  // @Mock
+  // private PIDController anglePid;
 
-//   @BeforeEach
-//   void setUp() {
-//     intake = new Intake(intakeMotor, followerIntakeMotor, angleMotor, encoder, anglePid,
-// errorMargin);
-//   }
+  // private double errorMargin;
 
-//   @Test
-//   void intakeFuel() {
-//     Command cmd = intake.setIntakeMotorCmd();
+  // @BeforeEach
+  // void setUp() {
+  //   intake = new Intake(intakeMotor, followerIntakeMotor, angleMotor, encoder, anglePid,
+  // errorMargin);
+  // }
 
-//     cmd.initialize();
-//     cmd.execute();
+  // @Test
+  // void intakeFuel() {
+  //   Command cmd = intake.setIntakeMotorCmd();
 
-//     verify(intakeMotor).set(IntakeConstants.INTAKE_MOTOR_SPEED);
-//   }
+  //   cmd.initialize();
+  //   cmd.execute();
 
-//   @Test
-//   void notAtCorrectPos(){
-//     StatusSignal<Angle> fakeData = mock(StatusSignal.class);
-//     when(encoder.get()).thenReturn(0.0);
-//     when(anglePid.atSetpoint()).thenReturn(false);
+  //   verify(intakeMotor).set(IntakeConstants.INTAKE_MOTOR_SPEED);
+  // }
 
-//     Command setAnglePid = intake.setAnglePidCmd(20);
-//     setAnglePid.initialize();
-//     setAnglePid.execute();
+  // @Test
+  // void notAtCorrectPos(){
+  //   StatusSignal<Angle> fakeData = mock(StatusSignal.class);
+  //   when(encoder.get()).thenReturn(0.0);
+  //   when(anglePid.atSetpoint()).thenReturn(false);
 
-//     assertEquals(0, intake.getAngle(), 0.001);
-//     assertFalse(intake.atAngle(), "Angle should not be at setpoint");
+  //   Command setAnglePid = intake.setAnglePidCmd(20);
+  //   setAnglePid.initialize();
+  //   setAnglePid.execute();
 
-//     verify(angleMotor).setVoltage(anyDouble());
-//     verify(anglePid).calculate(0,20);
-//   }
+  //   assertEquals(0, intake.getAngle(), 0.001);
+  //   assertFalse(intake.atAngle(), "Angle should not be at setpoint");
 
-//   @Test
-//   void setIntakeInitialPos() {
-//     when(encoder.get()).thenReturn(0.25);
-//     when(anglePid.atSetpoint()).thenReturn(true);
+  //   verify(angleMotor).setVoltage(anyDouble());
+  //   verify(anglePid).calculate(0,20);
+  // }
 
-//     Command setAnglePid = intake.setAnglePidCmd(90);
-//     setAnglePid.initialize();
-//     setAnglePid.execute();
+  // @Test
+  // void setIntakeInitialPos() {
+  //   when(encoder.get()).thenReturn(0.25);
+  //   when(anglePid.atSetpoint()).thenReturn(true);
 
-//     assertEquals(90.0, intake.getAngle(), 0.001);
-//     assertTrue(intake.atAngle(), "Angle should be at setpoint");
+  //   Command setAnglePid = intake.setAnglePidCmd(90);
+  //   setAnglePid.initialize();
+  //   setAnglePid.execute();
 
-//     verify(angleMotor).setVoltage(anyDouble());
-//     verify(anglePid).calculate(90,90);
+  //   assertEquals(90.0, intake.getAngle(), 0.001);
+  //   assertTrue(intake.atAngle(), "Angle should be at setpoint");
 
-//   }
-//     @Test
-//     void setIntakePos() {
-//     when(encoder.get()).thenReturn(0.20);
-//     when(anglePid.atSetpoint()).thenReturn(true);
+  //   verify(angleMotor).setVoltage(anyDouble());
+  //   verify(anglePid).calculate(90,90);
 
-//     Command setAngle = intake.setAngleUpDownCmd();
-//     setAngle.initialize();
-//     setAngle.execute();
+  // }
+  //   @Test
+  //   void setIntakePos() {
+  //   when(encoder.get()).thenReturn(0.20);
+  //   when(anglePid.atSetpoint()).thenReturn(true);
 
-//     assertEquals(72.0, intake.getAngle(), 0.001);
-//     assertTrue(intake.atAngle(), "Angle should be at setpoint");
+  //   Command setAngle = intake.setAngleUpDownCmd();
+  //   setAngle.initialize();
+  //   setAngle.execute();
 
-//     verify(angleMotor).setVoltage(anyDouble());
-//     verify(anglePid).calculate(72,90);
+  //   assertEquals(72.0, intake.getAngle(), 0.001);
+  //   assertTrue(intake.atAngle(), "Angle should be at setpoint");
 
-//   }
-// }
+  //   verify(angleMotor).setVoltage(anyDouble());
+  //   verify(anglePid).calculate(72,90);
+
+  // }
+}
