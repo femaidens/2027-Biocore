@@ -27,7 +27,6 @@ public class ModuleKraken {
   private final TalonFX turnMotor;
 
   // This is both an absolute and relative encoder
-  // private final CANcoder driveEncoder;
   private final CANcoder turnEncoder;
   // PID?
   private final PIDController drivePIDController;
@@ -135,7 +134,6 @@ public class ModuleKraken {
    */
   public static void configureDriveTalon(TalonFX motor, int currentLimit) {
     TalonFXConfiguration config = new TalonFXConfiguration();
-    // config.Feedback.SensorToMechanismRatio = 1 / Translation.POS_CONVERSION_FACTOR;
     config.CurrentLimits.SupplyCurrentLimit = currentLimit;
     config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
@@ -155,18 +153,9 @@ public class ModuleKraken {
     TalonFXConfiguration config = new TalonFXConfiguration();
     config.Feedback.FeedbackRemoteSensorID = encoderID;
     config.Feedback.SensorToMechanismRatio =
-        1.0; // / Translation.POS_CONVERSION_FACTOR; // cancoder seems to be
-    // attached outside of gearbox
+        1.0; // cancoder seems to be attached outside of gearbox
     config.CurrentLimits.SupplyCurrentLimit = currentLimit;
     config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-    // config.MotorOutput.Inverted = inverted ? InvertedValue.CounterClockwise_Positive : IN;
-
-    // motor.setNeutralMode(NeutralModeValue.Brake);
-    // motor.getConfigurator().apply(new
-    // CurrentLimitsConfigs().withSupplyCurrentLimit(currentLimit));
-    // motor.getConfigurator().apply(new
-    // FeedbackConfigs().withSensorToMechanismRatio(Translation.POS_CONVERSION_FACTOR));
-
     if (inverted) {
       config.MotorOutput.withInverted(InvertedValue.CounterClockwise_Positive);
     } else {

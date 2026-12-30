@@ -31,8 +31,6 @@ import org.wpilib.units.measure.Angle;
 @Logged
 public class Drive extends SubsystemBase {
 
-  // private final Vision vision;
-
   private final PIDController rotPidController;
   private final PIDController xPidController;
   private final PIDController yPidController;
@@ -44,30 +42,20 @@ public class Drive extends SubsystemBase {
   private final ModuleKraken rearLeft;
   private final ModuleKraken rearRight;
 
-  // private double xSpeedRatio;
-  // private double ySpeedRatio;
-  // private double rotSpeedRatio;
-
   private DoubleSupplier xSpeedRatio;
   private DoubleSupplier ySpeedRatio;
   private DoubleSupplier rotSpeedRatio;
 
   private final List<ModuleKraken> modules;
 
-  // private final AHRS gyro;
-
   private final Pigeon2 gyro;
 
   public final SwerveDriveOdometry odometry;
-
-  // private final SysIdRoutine driveRoutine;
 
   private ChassisVelocities speeds = new ChassisVelocities();
 
   /** Creates a new Drive. */
   public Drive() {
-
-    // vision = new Vision();
 
     rotPidController =
         new PIDController(
@@ -93,14 +81,6 @@ public class Drive extends SubsystemBase {
     xPidController.setTolerance(0.05);
     yPidController.setTolerance(0.05);
 
-    // frontLeft = new ModuleSpark(DrivetrainPorts.FRONT_LEFT_DRIVE,
-    // DrivetrainPorts.FRONT_LEFT_TURN, Translation.FRONT_LEFT_ANGOFFSET);
-    // frontRight = new ModuleSpark(DrivetrainPorts.FRONT_RIGHT_DRIVE,
-    // DrivetrainPorts.FRONT_RIGHT_TURN, Translation.FRONT_RIGHT_ANGOFFSET);
-    // rearLeft = new ModuleSpark(DrivetrainPorts.REAR_LEFT_DRIVE,
-    // DrivetrainPorts.REAR_LEFT_TURN, Translation.REAR_LEFT_ANGOFFSET);
-    // rearRight = new ModuleSpark(DrivetrainPorts.REAR_RIGHT_DRIVE,
-    // DrivetrainPorts.REAR_RIGHT_TURN, Translation.REAR_RIGHT_ANGOFFSET);
     frontLeft =
         new ModuleKraken(
             DrivetrainPorts.FRONT_LEFT_DRIVE,
@@ -138,7 +118,6 @@ public class Drive extends SubsystemBase {
 
     // totally not sure, would need to check
 
-    // gyro = new AHRS(NavXComType.kMXP_SPI);
     gyro = new Pigeon2(DrivetrainPorts.GYRO_ID, Translation.CAN_BUS);
     odometry =
         new SwerveDriveOdometry(
@@ -160,17 +139,6 @@ public class Drive extends SubsystemBase {
             new Pose2d(),
             DriveConstants.Drivetrain.STATE_STD_DEV,
             DriveConstants.Drivetrain.VISION_STD_DEV);
-
-    // driveRoutine = new SysIdRoutine(
-    //     new SysIdRoutine.Config(null, null,
-    //         // Volts.of(2).per(Seconds.of(1)),
-    //         // Volts.of(9),
-    //         null,
-    //         (state) -> SignalLogger.writeString("state", state.toString())),
-    //     new SysIdRoutine.Mechanism(
-    //         volts -> modules.forEach(m -> m.setDriveVoltage(volts.in(Units.Volts))),
-    //         null,
-    //         this));
   }
 
   /** Creates a Drive from existing modules, gyro and PID controllers. */
@@ -189,7 +157,6 @@ public class Drive extends SubsystemBase {
     this.rearRight = rr;
     this.modules = List.of(frontLeft, frontRight, rearLeft, rearRight);
     this.gyro = gyro;
-    // this.vision = vision;
     this.rotPidController = rotPid;
     this.xPidController = xPid;
     this.yPidController = yPid;
@@ -224,97 +191,11 @@ public class Drive extends SubsystemBase {
     return swerveEstimator.getEstimatedPosition().plus(shooterOffset);
   }
 
-  // public void alignRotation(){
-  //   var alliance = MatchState.getAlliance();
-  //   Pose2d shooterPose = this.getShooterPose2d();
-  //   Translation2d targetLocation;
-  //   Translation2d difference = new Translation2d(.343, 0);
-
-  //   //  if (alliance.isPresent() && alliance.get() == Alliance.RED) {
-  //   //   targetLocation = vision.getTargetTranslation(10).minus(difference);
-  //   // } else {
-  //   //   targetLocation = vision.getTargetTranslation(26).plus(difference);
-  //   // }
-
-  //   // Translation2d displacement = targetLocation.minus(shooterPose.getTranslation());
-
-  //   // Rotation2d targetAngle = displacement.getAngle().plus(Rotation2d.kCCW_90deg);
-
-  //   double rotOutput = rotPidController.calculate(shooterPose.getRotation().getRadians(),
-  // targetAngle.getRadians());
-
-  //   this.driveRaw( 0, 0,rotOutput);
-  // }
-
-  // public Rotation2d unitTestRotation(){
-  //    var alliance = MatchState.getAlliance();
-  //   Pose2d shooterPose = this.getShooter2d();
-  //   Translation2d targetLocation;
-  //   Translation2d difference = new Translation2d(.343, 0);
-
-  //    if (alliance.isPresent() && alliance.get() == Alliance.RED) {
-  //     targetLocation = vision.getTargetTranslation(10).minus(difference);
-  //   } else {
-  //     targetLocation = vision.getTargetTranslation(26).plus(difference);
-  //   }
-
-  //   Translation2d displacement = targetLocation.minus(shooterPose.getTranslation());
-
-  //   Rotation2d targetAngle = displacement.getAngle(); //.plus(Rotation2d.kCCW_90deg);
-
-  //   return targetAngle;
-  // }
-
   /** Drives to a field position (meters) and heading. This command does not end by itself. */
   public Command driveToPoseCommand(double x, double y, Angle r) {
     return this.run(() -> driveToPose(x, y, r));
   }
 
-  // public double distanceFromTarget() {
-  //   Pose2d currentPose = this.getPose2d();
-  //   var alliance = MatchState.getAlliance();
-  //   Translation2d difference = new Translation2d(.343, 0);
-  //   Translation2d targetLocation;
-
-  //   if (alliance.isPresent() && alliance.get() == Alliance.RED) {
-  //     targetLocation = vision.getTargetTranslation(10).minus(difference);
-  //   } else {
-  //     targetLocation = vision.getTargetTranslation(26).plus(difference);
-  //   }
-
-  //   return currentPose.getTranslation().getDistance(targetLocation);
-
-  // }
-
-  // public void alignRotation(DoubleSupplier xSpeedRatio, DoubleSupplier ySpeedRatio) {
-  //   Pose2d currentPose = this.getPose2d();
-  //   var alliance = MatchState.getAlliance();
-  //   Translation2d targetLocation;
-  //   Translation2d difference = new Translation2d(.343, 0);
-  //   double angularOffset;
-
-  //   if (alliance.isPresent() && alliance.get() == Alliance.RED) {
-  //     targetLocation = vision.getTargetTranslation(10).minus(difference);
-  //     angularOffset = Math.atan2(0.259715,
-  // currentPose.getTranslation().getDistance(targetLocation)+259715) * (180 / Math.PI);
-  //   } else {
-  //     targetLocation = vision.getTargetTranslation(26).plus(difference);
-  //     angularOffset = Math.atan2(0.259715,
-  // currentPose.getTranslation().getDistance(targetLocation)+.259715) * (180 / Math.PI);
-  //   }
-
-  //   Rotation2d targetAngle = targetLocation.minus(currentPose.getTranslation()).getAngle();
-
-  //   double rotOutput = rotPidController.calculate(currentPose.getRotation().getDegrees(),
-  //       targetAngle.getDegrees() + 90 + angularOffset);
-  //   // for rotOutput, +90 bc shooter is 90 deg away from front of robot and
-  //   // +angularOffset cuz shooter isn't centered
-
-  //   double clampedrotOutput = Math.clamp(rotOutput, -0.5, 0.5);
-
-  //   this.driveRatio(xSpeedRatio, ySpeedRatio, () -> clampedrotOutput);
-
-  // }
   /** Runs one step of driving to a field position (meters) and heading. */
   public void driveToPose(double x, double y, Angle r) {
     Pose2d currentPose = this.getPose2d();
@@ -362,55 +243,21 @@ public class Drive extends SubsystemBase {
     speeds = new ChassisVelocities(xVel, yVel, rotVel).toRobotRelative(gyro.getRotation2d());
     SwerveModuleVelocity[] moduleStates =
         Drivetrain.DRIVE_KINEMATICS.toSwerveModuleVelocities(speeds);
-
-    // return this.run(
-    // () -> {
-    // for(int i = 0; i < modules.size(); i++){
-    // modules.get(i).setDesiredState(moduleStates[i]);
-    // }
-    // }
-    // );
     setModuleStates(moduleStates);
   }
-
-  // public void driveRobotRelative(DoubleSupplier xSpeedRatio, DoubleSupplier ySpeedRatio,
-  // DoubleSupplier rotSpeedRatio) {
-  //   double xVel = xSpeedRatio.getAsDouble() * Drivetrain.MAX_SPEED * Drivetrain.SPEED_FACTOR;
-  //   double yVel = ySpeedRatio.getAsDouble() * Drivetrain.MAX_SPEED * Drivetrain.SPEED_FACTOR;
-  //   double rotVel = rotSpeedRatio.getAsDouble() * Drivetrain.MAX_ROT_SPEED *
-  // Drivetrain.SPEED_FACTOR;
-
-  //   speeds = new ChassisVelocities(xVel, yVel, rotVel);
-  //   SwerveModuleVelocity[] moduleStates =
-  // Drivetrain.DRIVE_KINEMATICS.toSwerveModuleStates(speeds);
-
-  // return this.run(
-  // () -> {
-  // for(int i = 0; i < modules.size(); i++){
-  // modules.get(i).setDesiredState(moduleStates[i]);
-  // }
-  // }
-  // );
-  //   setModuleStates(moduleStates);
-  // }
 
   /** sets the swerve ModuleStates */
   public void setModuleStates(SwerveModuleVelocity[] desiredStates) {
     SwerveModuleVelocity[] limitedStates =
         SwerveDriveKinematics.desaturateWheelVelocities(desiredStates, Drivetrain.MAX_SPEED);
-    frontLeft.setDesiredStateNoPID(
-        limitedStates[0]); // frontLeft.setDesiredStateNoPID(desiredStates[1]);
-    frontRight.setDesiredStateNoPID(
-        limitedStates[1]); // frontRight.setDesiredStateNoPID(desiredStates[0]);
-    rearLeft.setDesiredStateNoPID(
-        limitedStates[2]); // rearLeft.setDesiredStateNoPID(desiredStates[3]);
-    rearRight.setDesiredStateNoPID(
-        limitedStates[3]); // rearRight.setDesiredStateNoPID(desiredStates[2]);
+    frontLeft.setDesiredStateNoPID(limitedStates[0]);
+    frontRight.setDesiredStateNoPID(limitedStates[1]);
+    rearLeft.setDesiredStateNoPID(limitedStates[2]);
+    rearRight.setDesiredStateNoPID(limitedStates[3]);
   }
 
   /** Drives at robot-relative velocities. */
   public void setChassisVelocities(ChassisVelocities speedd) {
-    // ChassisVelocities x = ChassisVelocities.fromFieldRelativeSpeeds(speedd, getAngle());
     SwerveModuleVelocity[] moduleStates =
         Drivetrain.DRIVE_KINEMATICS.toSwerveModuleVelocities(speedd);
     setModuleStates(moduleStates);
@@ -507,13 +354,6 @@ public class Drive extends SubsystemBase {
 
   /** resets the odometry to the specified pose */
   public void resetOdometry(Pose2d pose) {
-    // odometry.resetPosition(
-    // Rotation2d.fromRadians(gyro.getYaw()),
-    // new SwerveModulePosition[]{
-    // frontLeft.getSwerveModulePosition(),
-    // frontRight.getSwerveModulePosition(),
-    // rearLeft.getSwerveModulePosition(),
-    // rearRight.getSwerveModulePosition()}, pose);
     odometry.resetPosition(
         gyro.getRotation2d(),
         new SwerveModulePosition[] {
@@ -531,23 +371,9 @@ public class Drive extends SubsystemBase {
    * @return in radians
    */
   public double getAngle() {
-    // return -1 * gyro.getAngle();
     return gyro.getYaw().getValueAsDouble();
   }
 
-  /*
-   * In case we'll ever need it
-   *
-   * @return new yaw angle in radians (ideally)
-   */
-  // public double setYawOffset() {
-  // gyro.setAngleAdjustment(-Math.PI / 2); // need to double check!
-  // return gyro.getYaw();
-  // }
-  // public double getYawOffset(){
-  // gyro.setYaw(0);
-  // return gyro.getRotation2d().getRadians();
-  // }
   /** Zero the gyro heading */
   public void zeroHeading() {
     gyro.reset();
@@ -558,42 +384,12 @@ public class Drive extends SubsystemBase {
     return this.runOnce(() -> zeroHeading());
   }
 
-  // public Pose2d getOdometry(){
-  // Pose2d odometry = swerveEstimator.update(gyro.getRotation2d(),
-  // getSwerveModulePosition());
-
-  // return odometry;
-  // }
-
-  /* SYSID CMDS */
-  // public Command driveQuasistatic(SysIdRoutine.Direction direction) {
-  //   System.out.println("RUNNING");
-  //   System.out.println("RUNNING");
-  //   return driveRoutine.quasistatic(direction);
-  // }
-
-  // public Command driveDynamic(SysIdRoutine.Direction direction) {
-  //   return driveRoutine.dynamic(direction);
-  // }
-
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
     // if gyro is inverted, getRotation2d() --- getAngle() can be negated
     swerveEstimator.update(gyro.getRotation2d(), getSwerveModulePosition());
-
-    // Epilogue.getConfig().backend.log("pose", getPose2d(), Pose2d.struct);
-
-    // // List<EstimatedRobotPose> visionUpdates = vision.getVisionUpdates();
-    // for (EstimatedRobotPose update : visionUpdates) {
-    //   swerveEstimator.addVisionMeasurement(
-    //       update.estimatedPose.toPose2d(),
-    //       update.timestampSeconds);
-    // }
-
-    // SmartDashboard.getNumber("Angle", getAngle());
     Telemetry.log("Gyro Angle", getAngle());
-    // SmartDashboard.updateValues();
     Telemetry.log("angle", getAngle());
   }
 }
