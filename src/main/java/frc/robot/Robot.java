@@ -9,6 +9,7 @@ import org.wpilib.command2.CommandScheduler;
 import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.TimedRobot;
+import org.wpilib.system.DataLogManager;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -30,6 +31,7 @@ public class Robot extends TimedRobot {
     // autonomous chooser on the dashboard.
     robotContainer = new RobotContainer();
     Epilogue.bind(this);
+    DataLogManager.start();
   }
 
   /**
