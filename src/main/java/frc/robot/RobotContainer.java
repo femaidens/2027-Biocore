@@ -28,8 +28,8 @@ public class RobotContainer {
   private final CommandXboxController driveJoy =
       new CommandXboxController(OperatorConstants.DRIVER_PORT);
 
-  private final CommandXboxController operJoy = 
-  new CommandXboxController(OperatorConstants.OPERATOR_PORT);
+  private final CommandXboxController operJoy =
+      new CommandXboxController(OperatorConstants.OPERATOR_PORT);
 
   private final Drive drive;
 
