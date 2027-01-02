@@ -4,7 +4,6 @@
 
 package frc.robot;
 
-import com.ctre.phoenix6.CANBus;
 import org.wpilib.epilogue.Logged;
 
 /**
@@ -28,7 +27,8 @@ public final class Constants {
     public static final double MOTORSPEED = 1.0; // 0.9
     public static final double INDEXER_CURRENT_LIMIT = 30;
     public static final double HOPPER_CURRENT_LIMIT = 40;
-   // public static final CANBus CANBUS = new CANBus("rio");
+
+    // public static final CANBus CANBUS = new CANBus("rio");
 
     private HopperConstants() {}
   }
@@ -61,7 +61,7 @@ public final class Constants {
     public static final double SHOOTER_CRUISE_SPEED = -0.05;
     public static final double ANGLE_MOTOR_SPEED = 0.1;
 
-    //public static final CANBus CANBUS = new CANBus("rio");
+    // public static final CANBus CANBUS = new CANBus("rio");
 
     public static final class PIDConstants {
       public static final double P = 0.1; // 0.11 for speed 0.7 volts distance approx 150 angle 10

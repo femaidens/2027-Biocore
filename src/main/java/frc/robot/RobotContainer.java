@@ -12,7 +12,6 @@ import org.wpilib.command2.RunCommand;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.Trigger;
 import org.wpilib.epilogue.Logged;
-import org.wpilib.math.util.MathUtil;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -50,7 +49,7 @@ public class RobotContainer {
     configureAuton();
   }
 
-    private void configureDefaultCmds() {
+  private void configureDefaultCmds() {
     drive.setDefaultCommand(
         new RunCommand(
             () ->
@@ -60,7 +59,6 @@ public class RobotContainer {
                     () -> -driveJoy.getRightX()),
             drive));
   }
-
 
   /**
    * Use this method to define your trigger->command mappings. Triggers can be created via the
