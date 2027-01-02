@@ -27,8 +27,9 @@ public final class Constants {
     public static final double MOTORSPEED = 1.0; // 0.9
     public static final double INDEXER_CURRENT_LIMIT = 30;
     public static final double HOPPER_CURRENT_LIMIT = 40;
-   // TODO: Add back once we know the bus name
-   // NOPMD public static final CANBus CANBUS = new CANBus("rio");
+
+    // TODO: Add back once we know the bus name
+    // NOPMD public static final CANBus CANBUS = new CANBus("rio");
 
     private HopperConstants() {}
   }
