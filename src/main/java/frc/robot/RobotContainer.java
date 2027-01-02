@@ -13,6 +13,7 @@ import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.Trigger;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.tunable.Selectable;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -32,6 +33,8 @@ public class RobotContainer {
       new CommandXboxController(OperatorConstants.OPERATOR_PORT);
 
   private final Drive drive;
+
+  private final Selectable<Command> autoChooser = new Selectable<Command>();
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -67,7 +70,9 @@ public class RobotContainer {
   }
 
   /** Sets up the autonomous routines. There are none yet. */
-  public void configureAuton() {}
+  public void configureAuton() {
+    autoChooser.addDefault("Nothing", Commands.none());
+  }
 
   /**
    * Use this to pass the autonomous command to the main {@link Robot} class.
@@ -75,6 +80,6 @@ public class RobotContainer {
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
-    return Commands.none();
+    return autoChooser.getSelected();
   }
 }
